@@ -1,17 +1,19 @@
 # 📝 Smart Notes
 
 **Smart Notes** is a free, offline-first notes app by [Nayon Ahamed — NayonCodeX](https://github.com/NayonCodeX).
-Write notes, make to-do checklists, record voice notes, set reminders — all on your device, no account needed.
+Write notes, make to-do checklists, record voice notes, set reminders — all on your device, no account needed. Clean, simple design with voice-add: tap the mic and speak your note.
 
 > স্মার্ট নোটস — অফলাইনে চলে, আপনার নোট আপনার ডিভাইসেই থাকে। কোনো অ্যাকাউন্ট লাগে না।
+
+## 🌐 Live Demo
+
+**[Try Smart Notes live](https://nayoncodex.github.io/SMART-NOTES/)** — the app runs directly in your browser via GitHub Pages, no download needed.
 
 ## ⬇️ Download
 
 **[⬇️ Download Smart Notes (ZIP)](https://github.com/NayonCodeX/SMART-NOTES/archive/refs/heads/main.zip)** — one click, the whole app downloads as a ZIP file. Unzip it and double-click `index.html`.
 
 Or on GitHub: click the green **Code** button → **Download ZIP**.
-
-**🌐 Use it online (no download needed):** https://nayoncodex.github.io/SMART-NOTES/
 
 ## ✨ Features
 
@@ -46,8 +48,6 @@ Anyone can download and use it — no build step, no install, no server:
 3. **Install (optional):** In Chrome/Edge on Android or desktop, use the **Install** button in the app (or the browser's "Install app" menu) to add it to your home screen. It then works offline.
 4. **Use:** Tap **＋ New Note**, write, add checklists, record a voice note, set a reminder — everything is saved automatically on your device.
 
-> **Live app:** https://nayoncodex.github.io/SMART-NOTES/ — the app runs directly in your browser via GitHub Pages, no download needed.
-
 ## 🗂 Files
 
 | File | What it does |
@@ -70,10 +70,7 @@ Plain HTML, CSS and JavaScript — no framework, no build step, no dependencies.
 
 ## 👤 Author
 
-**Nayon Ahamed — NayonCodeX**
-- GitHub: https://github.com/NayonCodeX
-- Email: treadingnayon@gmail.com
-- Company: NayonCodeX Technologies, Bangladesh
+Made by Nayon Ahamed — [NayonCodeX](https://github.com/NayonCodeX) — [Facebook](https://facebook.com/NayonAhamedOfficial)
 
 ## 📄 License
 

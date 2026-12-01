@@ -3,70 +3,79 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Smart Notes | Notes, To-Do, Voice Notes & Reminders</title>
+<title>Smart Notes by Nayon Ahamed | Notes, To-Do, Voice Notes &amp; Reminders</title>
 <meta name="description" content="Smart Notes by NayonCodeX — a free, offline-first notes app. Create notes, to-do checklists, voice notes, reminders, categories and colour labels. Works offline, installable as a PWA, with Bangla and English support.">
-<meta name="keywords" content="smart notes, notes app, todo, checklist, voice notes, reminders, offline notes, PWA, Bangla notes, NayonCodeX">
+<meta name="keywords" content="smart notes, notes app, todo, checklist, voice notes, reminders, offline notes, PWA, Bangla notes, Nayon Ahamed, NayonCodeX">
 <meta name="author" content="Nayon Ahamed — NayonCodeX">
-<meta name="theme-color" content="#7f52ff">
+<meta name="theme-color" content="#f8f8fa" id="themeColorMeta">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://github.com/NayonCodeX/SMART-NOTES">
+<link rel="canonical" href="https://nayoncodex.github.io/SMART-NOTES/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Smart Notes">
 <meta property="og:description" content="Free offline-first notes app: notes, to-do checklists, voice notes, reminders, search, categories and colours. By NayonCodeX.">
-<meta property="og:url" content="https://github.com/NayonCodeX/SMART-NOTES">
+<meta property="og:url" content="https://nayoncodex.github.io/SMART-NOTES/">
 <meta property="og:site_name" content="Smart Notes">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://nayoncodex.github.io/SMART-NOTES/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Smart Notes — Notes, To-dos, Voice, Reminders">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Smart Notes">
 <meta name="twitter:description" content="Free offline-first notes app with voice notes, checklists and reminders. By NayonCodeX.">
+<meta name="twitter:image" content="https://nayoncodex.github.io/SMART-NOTES/og-image.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="topbar">
   <div class="brand">
-    <span class="logo" aria-hidden="true">📝</span>
-    <div>
-      <h1>Smart Notes</h1>
-      <small>by NayonCodeX</small>
-    </div>
+    <img class="logo" src="icon.svg" alt="Smart Notes logo" width="32" height="32">
+    <h1>Smart Notes</h1>
   </div>
   <div class="top-actions">
     <button id="themeBtn" class="icon-btn" title="Dark / Light mode" aria-label="Toggle dark mode">🌙</button>
-    <button id="installBtn" class="btn small hidden" type="button">⬇ Install</button>
+    <button id="menuBtn" class="icon-btn" type="button" title="More options" aria-label="More options" aria-haspopup="true">⋯</button>
+  </div>
+  <div id="menu" class="menu hidden" role="menu" aria-label="More options">
+    <label class="menu-row">Category
+      <select id="categoryFilter" aria-label="Filter by category">
+        <option value="">All categories / সব</option>
+        <option value="Personal">Personal</option>
+        <option value="Work">Work</option>
+        <option value="Study">Study</option>
+        <option value="Shopping">Shopping</option>
+        <option value="Ideas">Ideas</option>
+      </select>
+    </label>
+    <label class="menu-row">Show
+      <select id="viewFilter" aria-label="Filter by view">
+        <option value="all">All notes</option>
+        <option value="pinned">📌 Pinned</option>
+        <option value="favourite">⭐ Favourites</option>
+        <option value="archived">📦 Archived</option>
+        <option value="reminders">⏰ Reminders</option>
+        <option value="voice">🎙 Voice notes</option>
+      </select>
+    </label>
+    <button id="exportBtn" class="menu-item" type="button">⬇ Export JSON</button>
+    <button id="importBtn" class="menu-item" type="button">⬆ Import JSON</button>
+    <input id="importFile" type="file" accept="application/json,.json" class="hidden" aria-label="Import notes JSON file">
+    <button id="installBtn" class="menu-item hidden" type="button">⬇ Install app</button>
+    <div class="menu-credit">
+      <strong>Made by Nayon Ahamed</strong>
+      <a href="https://github.com/NayonCodeX">github.com/NayonCodeX</a>
+      <a href="https://facebook.com/NayonAhamedOfficial">facebook.com/NayonAhamedOfficial</a>
+    </div>
   </div>
 </header>
 
 <main>
-  <section class="toolbar" aria-label="Search and filters">
-    <input id="searchInput" type="search" placeholder="🔍 Search notes… / নোট খুঁজুন…" aria-label="Search notes">
-    <select id="categoryFilter" aria-label="Filter by category">
-      <option value="">All categories / সব</option>
-      <option value="Personal">Personal</option>
-      <option value="Work">Work</option>
-      <option value="Study">Study</option>
-      <option value="Shopping">Shopping</option>
-      <option value="Ideas">Ideas</option>
-    </select>
-    <select id="viewFilter" aria-label="Filter by view">
-      <option value="all">All notes</option>
-      <option value="pinned">📌 Pinned</option>
-      <option value="favourite">⭐ Favourites</option>
-      <option value="archived">📦 Archived</option>
-      <option value="reminders">⏰ Reminders</option>
-      <option value="voice">🎙 Voice notes</option>
-    </select>
-  </section>
-
-  <section class="actions" aria-label="Note actions">
-    <button id="newNoteBtn" class="btn primary" type="button">＋ New Note / নতুন নোট</button>
-    <button id="exportBtn" class="btn" type="button">⬇ Export JSON</button>
-    <button id="importBtn" class="btn" type="button">⬆ Import JSON</button>
-    <input id="importFile" type="file" accept="application/json,.json" class="hidden" aria-label="Import notes JSON file">
-  </section>
-
-  <p id="emptyState" class="empty hidden">No notes yet — tap “New Note” to start. / এখনো কোনো নোট নেই — নতুন নোট লিখুন।</p>
+  <input id="searchInput" class="search" type="search" placeholder="🔍 Search notes… / নোট খুঁজুন…" aria-label="Search notes">
+  <p id="emptyState" class="empty hidden">No notes yet — tap ＋ to start. / এখনো কোনো নোট নেই — নতুন নোট লিখুন।</p>
   <section id="notesGrid" class="grid" aria-live="polite"></section>
 </main>
 
@@ -139,11 +148,6 @@
 </div>
 
 <div id="toast" class="toast hidden" role="status"></div>
-
-<footer>
-  <p>Smart Notes v1.0 — free &amp; open source by <a href="https://github.com/NayonCodeX">NayonCodeX</a> • Works offline • Your notes stay on your device.</p>
-  <p>স্মার্ট নোটস — অফলাইনে চলে, আপনার নোট আপনার ডিভাইসেই থাকে।</p>
-</footer>
 
 <script src="app.js"></script>
 </body>

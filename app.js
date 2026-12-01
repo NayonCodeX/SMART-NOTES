@@ -8,9 +8,51 @@
  */
 'use strict';
 
-var DB_NAME = 'ncx-smart-notes';
+var DB_NAME = 'smart-notes';
 var STORE = 'notes';
-var LS_KEY = 'ncx-smart-notes-v1';
+var LS_KEY = 'smart-notes-v1';
+var THEME_KEY = 'smart-notes-theme';
+
+var CATEGORIES = ['Personal', 'Work', 'Study', 'Shopping', 'Ideas'];
+var COLORS = ['default', 'yellow', 'green', 'blue', 'pink', 'purple'];
+
+/* Normalize any note-shaped object (from storage or import) so a bad
+ * field can never break rendering. Returns a clean note or null. */
+function normalizeNote(item) {
+  if (!item || typeof item !== 'object') return null;
+  var tags = item.tags;
+  if (!Array.isArray(tags)) tags = typeof tags === 'string' ? tags.split(',') : [];
+  tags = tags.map(function (t) { return String(t).trim(); }).filter(Boolean);
+  var todos = Array.isArray(item.todos) ? item.todos : [];
+  todos = todos.filter(function (t) { return t && typeof t === 'object'; }).map(function (t) {
+    return { text: String(t.text || ''), done: !!t.done };
+  });
+  var recordings = Array.isArray(item.recordings) ? item.recordings : [];
+  recordings = recordings.filter(function (r) { return r && typeof r === 'object' && r.dataUrl; });
+  var reminderAt = Number(item.reminderAt);
+  if (!isFinite(reminderAt)) reminderAt = null;
+  var createdAt = Number(item.createdAt);
+  if (!isFinite(createdAt)) createdAt = Date.now();
+  var updatedAt = Number(item.updatedAt);
+  if (!isFinite(updatedAt)) updatedAt = createdAt;
+  return {
+    id: (typeof item.id === 'string' && item.id) ? item.id : uid(),
+    title: String(item.title == null ? '' : item.title),
+    body: String(item.body == null ? '' : item.body),
+    category: CATEGORIES.indexOf(item.category) !== -1 ? item.category : 'Personal',
+    color: COLORS.indexOf(item.color) !== -1 ? item.color : 'default',
+    tags: tags,
+    todos: todos,
+    recordings: recordings,
+    reminderAt: reminderAt,
+    reminderFired: !!item.reminderFired,
+    pinned: !!item.pinned,
+    favourite: !!item.favourite,
+    archived: !!item.archived,
+    createdAt: createdAt,
+    updatedAt: updatedAt
+  };
+}
 
 var notes = [];
 var editingId = null;
@@ -102,10 +144,12 @@ function filteredNotes() {
     if (view === 'pinned' && !n.pinned) return false;
     if (view === 'favourite' && !n.favourite) return false;
     if (view === 'reminders' && !n.reminderAt) return false;
-    if (view === 'voice' && !(n.recordings && n.recordings.length)) return false;
+    if (view === 'voice' && !(Array.isArray(n.recordings) && n.recordings.length)) return false;
     if (cat && n.category !== cat) return false;
     if (q) {
-      var hay = ((n.title || '') + ' ' + (n.body || '') + ' ' + (n.tags || []).join(' ')).toLowerCase();
+      var tags = Array.isArray(n.tags) ? n.tags : [];
+      var todosText = (Array.isArray(n.todos) ? n.todos : []).map(function (t) { return t.text || ''; }).join(' ');
+      var hay = ((n.title || '') + ' ' + (n.body || '') + ' ' + tags.join(' ') + ' ' + todosText).toLowerCase();
       if (hay.indexOf(q) === -1) return false;
     }
     return true;
@@ -121,16 +165,19 @@ function render() {
     var card = document.createElement('article');
     card.className = 'note';
     card.setAttribute('data-color', n.color || 'default');
-    var done = (n.todos || []).filter(function (t) { return t.done; }).length;
-    var total = (n.todos || []).length;
-    var reminder = n.reminderAt ? '<span>⏰ ' + escapeHtml(new Date(n.reminderAt).toLocaleString()) + '</span>' : '';
-    var voice = (n.recordings && n.recordings.length) ? '<span>🎙 ' + n.recordings.length + ' voice</span>' : '';
+    card.setAttribute('data-pinned', n.pinned ? 'true' : 'false');
+    var todos = Array.isArray(n.todos) ? n.todos : [];
+    var done = todos.filter(function (t) { return t.done; }).length;
+    var total = todos.length;
+    var reminder = (isFinite(Number(n.reminderAt)) && n.reminderAt) ? '<span>⏰ ' + escapeHtml(new Date(n.reminderAt).toLocaleString()) + '</span>' : '';
+    var voice = (Array.isArray(n.recordings) && n.recordings.length) ? '<span>🎙 ' + n.recordings.length + ' voice</span>' : '';
+    var tags = Array.isArray(n.tags) ? n.tags : [];
     card.innerHTML =
       '<h3>' + (n.pinned ? '📌 ' : '') + (n.favourite ? '⭐ ' : '') + escapeHtml(n.title || 'Untitled') + '</h3>' +
       '<p>' + escapeHtml((n.body || '').slice(0, 220)) + '</p>' +
       (total ? '<p class="meta">✅ ' + done + '/' + total + ' done</p>' : '') +
       '<div class="meta"><span>' + escapeHtml(n.category || 'Personal') + '</span>' + reminder + voice +
-      (n.tags || []).map(function (t) { return '<span class="tag">#' + escapeHtml(t) + '</span>'; }).join('') + '</div>' +
+      (tags || []).map(function (t) { return '<span class="tag">#' + escapeHtml(t) + '</span>'; }).join('') + '</div>' +
       '<div class="card-btns">' +
       '<button type="button" data-act="pin">' + (n.pinned ? 'Unpin' : 'Pin') + '</button>' +
       '<button type="button" data-act="fav">' + (n.favourite ? '★ Faved' : '☆ Fav') + '</button>' +
@@ -198,14 +245,14 @@ function renderRecordings() {
 function openEditor(id) {
   var n = id ? notes.find(function (x) { return x.id === id; }) : null;
   editingId = id || null;
-  editorTodos = n ? (n.todos || []).map(function (t) { return { text: t.text, done: !!t.done }; }) : [];
-  editorRecordings = n ? (n.recordings || []).slice() : [];
+  editorTodos = n ? (Array.isArray(n.todos) ? n.todos : []).map(function (t) { return { text: t.text, done: !!t.done }; }) : [];
+  editorRecordings = n ? (Array.isArray(n.recordings) ? n.recordings : []).slice() : [];
   $('editorTitle').textContent = n ? 'Edit Note / নোট সম্পাদনা' : 'New Note / নতুন নোট';
   $('noteTitle').value = n ? (n.title || '') : '';
   $('noteBody').value = n ? (n.body || '') : '';
-  $('noteCategory').value = n ? (n.category || 'Personal') : 'Personal';
-  $('noteColor').value = n ? (n.color || 'default') : 'default';
-  $('noteTags').value = n ? (n.tags || []).join(', ') : '';
+  $('noteCategory').value = n && CATEGORIES.indexOf(n.category) !== -1 ? n.category : 'Personal';
+  $('noteColor').value = n && COLORS.indexOf(n.color) !== -1 ? n.color : 'default';
+  $('noteTags').value = n ? (Array.isArray(n.tags) ? n.tags : []).join(', ') : '';
   $('noteReminder').value = n && n.reminderAt ? toLocalInput(new Date(n.reminderAt)) : '';
   $('deleteBtn').style.display = n ? '' : 'none';
   renderEditorTodos();
@@ -229,18 +276,20 @@ function closeEditor() {
 function saveEditor() {
   var title = $('noteTitle').value.trim();
   var body = $('noteBody').value.trim();
-  if (!title && !body && editorTodos.length === 0) { toast('Write something first / আগে কিছু লিখুন'); return; }
+  var nonEmptyTodos = editorTodos.filter(function (t) { return t.text.trim(); });
+  if (!title && !body && nonEmptyTodos.length === 0) { toast('Write something first / আগে কিছু লিখুন'); return; }
   var reminderVal = $('noteReminder').value;
   var note = {
     id: editingId || uid(),
     title: title || 'Untitled',
     body: body,
-    category: $('noteCategory').value,
-    color: $('noteColor').value,
+    category: CATEGORIES.indexOf($('noteCategory').value) !== -1 ? $('noteCategory').value : 'Personal',
+    color: COLORS.indexOf($('noteColor').value) !== -1 ? $('noteColor').value : 'default',
     tags: $('noteTags').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean),
-    todos: editorTodos.filter(function (t) { return t.text.trim(); }),
+    todos: nonEmptyTodos,
     recordings: editorRecordings,
     reminderAt: reminderVal ? new Date(reminderVal).getTime() : null,
+    reminderFired: false,
     pinned: false, favourite: false, archived: false,
     createdAt: Date.now(), updatedAt: Date.now()
   };
@@ -248,6 +297,8 @@ function saveEditor() {
   if (existing) {
     note.pinned = existing.pinned; note.favourite = existing.favourite;
     note.archived = existing.archived; note.createdAt = existing.createdAt;
+    /* Keep reminderFired unless the reminder time actually changed. */
+    note.reminderFired = (existing.reminderAt === note.reminderAt) ? !!existing.reminderFired : false;
     notes = notes.map(function (x) { return x.id === editingId ? note : x; });
   } else {
     notes.unshift(note);
@@ -275,11 +326,26 @@ function startRecording() {
   }
   navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
     audioChunks = [];
-    mediaRecorder = new MediaRecorder(stream);
+    var mimeType = '';
+    if (window.MediaRecorder && typeof MediaRecorder.isTypeSupported === 'function') {
+      var candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+      for (var i = 0; i < candidates.length; i++) {
+        if (MediaRecorder.isTypeSupported(candidates[i])) { mimeType = candidates[i]; break; }
+      }
+    }
+    try {
+      mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType: mimeType }) : new MediaRecorder(stream);
+    } catch (e) {
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      toast('Voice recording failed to start on this device');
+      return;
+    }
     mediaRecorder.ondataavailable = function (e) { if (e.data.size) audioChunks.push(e.data); };
     mediaRecorder.onstop = function () {
       stream.getTracks().forEach(function (t) { t.stop(); });
-      var blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+      if (!audioChunks.length) { toast('Recording was empty — nothing saved'); return; }
+      var blob = new Blob(audioChunks, { type: (mediaRecorder && mediaRecorder.mimeType) || 'audio/webm' });
+      if (!blob.size) { toast('Recording was empty — nothing saved'); return; }
       var reader = new FileReader();
       reader.onloadend = function () {
         editorRecordings.push({ dataUrl: reader.result, createdAt: Date.now() });
@@ -304,39 +370,57 @@ function stopRecording() {
 function dictate() {
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { toast('Dictation is not supported in this browser — try Chrome'); return; }
-  var rec = new SR();
-  rec.lang = 'bn-BD';
-  rec.interimResults = false;
-  rec.onresult = function (e) {
-    var text = e.results[0][0].transcript;
-    var body = $('noteBody');
-    body.value = (body.value ? body.value + ' ' : '') + text;
-    toast('Dictation added');
-  };
-  rec.onerror = function () { toast('Dictation failed — try again'); };
-  try { rec.start(); toast('Listening… / শুনছি…'); } catch (e) { toast('Dictation failed — try again'); }
+  var triedFallback = false;
+  var rec;
+  function start(lang) {
+    rec = new SR();
+    rec.lang = lang;
+    rec.interimResults = false;
+    rec.onresult = function (e) {
+      var text = e.results[0][0].transcript;
+      var body = $('noteBody');
+      body.value = (body.value ? body.value + ' ' : '') + text;
+      toast('Dictation added');
+    };
+    rec.onerror = function () {
+      if (!triedFallback) {
+        triedFallback = true;
+        try { start('en-US'); return; } catch (e2) { /* fall through to failure toast */ }
+      }
+      toast('Dictation failed — try again');
+    };
+    rec.start();
+  }
+  try { start('bn-BD'); toast('Listening… / শুনছি…'); } catch (e) { toast('Dictation failed — try again'); }
 }
 
 /* ---------- Reminders ---------- */
 function maybeAskNotification() {
   if ('Notification' in window && Notification.permission === 'default') {
-    Notification.requestPermission().catch(function () {});
+    var p;
+    try { p = Notification.requestPermission(); } catch (e) { p = null; }
+    if (p && typeof p.catch === 'function') p.catch(function () {});
   }
 }
 function checkReminders() {
   var now = Date.now();
+  var due = [];
   notes.forEach(function (n) {
+    if (n.archived) return;
     if (n.reminderAt && !n.reminderFired && n.reminderAt <= now) {
       n.reminderFired = true;
-      saveAll();
-      var msg = '⏰ Reminder: ' + (n.title || 'Note');
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try { new Notification(msg, { body: (n.body || '').slice(0, 100) }); } catch (e) { toast(msg); }
-      } else {
-        toast(msg);
-      }
+      due.push(n);
     }
   });
+  if (!due.length) return;
+  saveAll();
+  var first = due[0];
+  var msg = '⏰ Reminder: ' + (first.title || 'Note') + (due.length > 1 ? ' (+' + (due.length - 1) + ' more)' : '');
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try { new Notification(msg, { body: (first.body || '').slice(0, 100) }); } catch (e) { toast(msg); }
+  } else {
+    toast(msg);
+  }
 }
 
 /* ---------- Export / Import / Share ---------- */
@@ -363,13 +447,23 @@ function importNotes(file) {
       if (!Array.isArray(data)) throw new Error('not an array');
       var added = 0;
       data.forEach(function (item) {
-        if (item && (item.title || item.body)) {
-          item.id = uid();
-          item.createdAt = item.createdAt || Date.now();
-          item.updatedAt = Date.now();
-          notes.unshift(item);
-          added++;
-        }
+        var hadId = item && typeof item.id === 'string' && !!item.id;
+        var hadCreated = item && isFinite(Number(item.createdAt));
+        var note = normalizeNote(item);
+        if (!note || (!note.title && !note.body)) return;
+        /* Dedupe: same id already stored, same title+body+createdAt, or —
+         * for files with neither id nor createdAt — same title+body. */
+        var dup = notes.some(function (x) {
+          if (x.id === note.id) return true;
+          if (x.title === note.title && x.body === note.body) {
+            if (x.createdAt === note.createdAt) return true;
+            if (!hadId && !hadCreated) return true;
+          }
+          return false;
+        });
+        if (dup) return;
+        notes.push(note); /* append in file order */
+        added++;
       });
       saveAll(); render();
       toast('Imported ' + added + ' notes');
@@ -392,14 +486,20 @@ function shareCurrentNote() {
 
 /* ---------- Theme & PWA ---------- */
 function applyTheme() {
-  var saved = localStorage.getItem('ncx-theme') || 'light';
+  var saved = localStorage.getItem(THEME_KEY);
+  if (!saved) {
+    /* No saved choice: follow the system preference. */
+    saved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
   document.documentElement.setAttribute('data-theme', saved);
   $('themeBtn').textContent = saved === 'dark' ? '☀️' : '🌙';
+  var meta = $('themeColorMeta');
+  if (meta) meta.setAttribute('content', saved === 'dark' ? '#17171a' : '#f8f8fa');
 }
 
 function toggleTheme() {
   var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  localStorage.setItem('ncx-theme', cur);
+  localStorage.setItem(THEME_KEY, cur);
   applyTheme();
 }
 
@@ -414,15 +514,28 @@ document.addEventListener('DOMContentLoaded', function () {
   applyTheme();
   voiceSupportText();
   registerSW();
+  /* Block note creation until the stored notes have loaded, so a note
+   * created early can never be overwritten by the load. */
+  $('fab').disabled = true;
   loadAll().then(function (loaded) {
-    notes = loaded || [];
+    notes = (loaded || []).map(function (n) { return normalizeNote(n); }).filter(Boolean);
     render();
+    $('fab').disabled = false;
+    setInterval(checkReminders, 30000);
+    checkReminders();
   });
-  setInterval(checkReminders, 30000);
-  checkReminders();
 
   $('themeBtn').addEventListener('click', toggleTheme);
-  $('newNoteBtn').addEventListener('click', function () { openEditor(null); });
+  $('menuBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    $('menu').classList.toggle('hidden');
+  });
+  document.addEventListener('click', function (e) {
+    var menu = $('menu');
+    if (!menu.classList.contains('hidden') && e.target !== menu && !menu.contains(e.target) && e.target !== $('menuBtn')) {
+      menu.classList.add('hidden');
+    }
+  });
   $('fab').addEventListener('click', function () { openEditor(null); });
   $('closeEditorBtn').addEventListener('click', closeEditor);
   $('editorForm').addEventListener('submit', function (e) { e.preventDefault(); saveEditor(); });
@@ -455,6 +568,9 @@ document.addEventListener('DOMContentLoaded', function () {
   $('editorModal').addEventListener('click', function (e) {
     if (e.target === $('editorModal')) closeEditor();
   });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('editorModal').classList.contains('hidden')) closeEditor();
+  });
 
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
@@ -464,6 +580,13 @@ document.addEventListener('DOMContentLoaded', function () {
   $('installBtn').addEventListener('click', function () {
     if (!deferredInstallPrompt) return;
     deferredInstallPrompt.prompt();
-    deferredInstallPrompt.userChoice.then(function () { deferredInstallPrompt = null; });
+    deferredInstallPrompt.userChoice.then(function () {
+      deferredInstallPrompt = null;
+      $('installBtn').classList.add('hidden');
+    });
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredInstallPrompt = null;
+    $('installBtn').classList.add('hidden');
   });
 });
