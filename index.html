@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Smart Notes — NCX Smart Notes | Notes, To-Do, Voice Notes & Reminders</title>
+<meta name="description" content="Smart Notes by NayonCodeX (NCX) — a free, offline-first notes app. Create notes, to-do checklists, voice notes, reminders, categories and colour labels. Works offline, installable as a PWA, with Bangla and English support.">
+<meta name="keywords" content="smart notes, notes app, todo, checklist, voice notes, reminders, offline notes, PWA, Bangla notes, NayonCodeX, NCX">
+<meta name="author" content="Nayon Ahamed — NayonCodeX">
+<meta name="theme-color" content="#7f52ff">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://github.com/NayonCodeX/NCX-SMART-NOTES">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Smart Notes — NCX Smart Notes">
+<meta property="og:description" content="Free offline-first notes app: notes, to-do checklists, voice notes, reminders, search, categories and colours. By NayonCodeX.">
+<meta property="og:url" content="https://github.com/NayonCodeX/NCX-SMART-NOTES">
+<meta property="og:site_name" content="NCX Smart Notes">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Smart Notes — NCX Smart Notes">
+<meta name="twitter:description" content="Free offline-first notes app with voice notes, checklists and reminders. By NayonCodeX.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">📝</span>
+    <div>
+      <h1>Smart Notes</h1>
+      <small>NCX • by NayonCodeX</small>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="themeBtn" class="icon-btn" title="Dark / Light mode" aria-label="Toggle dark mode">🌙</button>
+    <button id="installBtn" class="btn small hidden" type="button">⬇ Install</button>
+  </div>
+</header>
+
+<main>
+  <section class="toolbar" aria-label="Search and filters">
+    <input id="searchInput" type="search" placeholder="🔍 Search notes… / নোট খুঁজুন…" aria-label="Search notes">
+    <select id="categoryFilter" aria-label="Filter by category">
+      <option value="">All categories / সব</option>
+      <option value="Personal">Personal</option>
+      <option value="Work">Work</option>
+      <option value="Study">Study</option>
+      <option value="Shopping">Shopping</option>
+      <option value="Ideas">Ideas</option>
+    </select>
+    <select id="viewFilter" aria-label="Filter by view">
+      <option value="all">All notes</option>
+      <option value="pinned">📌 Pinned</option>
+      <option value="favourite">⭐ Favourites</option>
+      <option value="archived">📦 Archived</option>
+      <option value="reminders">⏰ Reminders</option>
+      <option value="voice">🎙 Voice notes</option>
+    </select>
+  </section>
+
+  <section class="actions" aria-label="Note actions">
+    <button id="newNoteBtn" class="btn primary" type="button">＋ New Note / নতুন নোট</button>
+    <button id="exportBtn" class="btn" type="button">⬇ Export JSON</button>
+    <button id="importBtn" class="btn" type="button">⬆ Import JSON</button>
+    <input id="importFile" type="file" accept="application/json,.json" class="hidden" aria-label="Import notes JSON file">
+  </section>
+
+  <p id="emptyState" class="empty hidden">No notes yet — tap “New Note” to start. / এখনো কোনো নোট নেই — নতুন নোট লিখুন।</p>
+  <section id="notesGrid" class="grid" aria-live="polite"></section>
+</main>
+
+<button id="fab" class="fab" type="button" aria-label="New note">＋</button>
+
+<div id="editorModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+  <form id="editorForm" class="modal-card">
+    <h2 id="editorTitle">New Note / নতুন নোট</h2>
+    <label>Title / শিরোনাম
+      <input id="noteTitle" type="text" maxlength="120" placeholder="Note title…">
+    </label>
+    <label>Note / নোট
+      <textarea id="noteBody" rows="6" placeholder="Write your note here… / এখানে লিখুন…"></textarea>
+    </label>
+    <div class="row">
+      <label>Category / বিভাগ
+        <select id="noteCategory">
+          <option value="Personal">Personal</option>
+          <option value="Work">Work</option>
+          <option value="Study">Study</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Ideas">Ideas</option>
+        </select>
+      </label>
+      <label>Colour / রং
+        <select id="noteColor">
+          <option value="default">Default</option>
+          <option value="yellow">Yellow</option>
+          <option value="green">Green</option>
+          <option value="blue">Blue</option>
+          <option value="pink">Pink</option>
+          <option value="purple">Purple</option>
+        </select>
+      </label>
+    </div>
+    <label>Tags (comma separated) / ট্যাগ
+      <input id="noteTags" type="text" placeholder="e.g. home, urgent">
+    </label>
+    <label>Reminder / রিমাইন্ডার
+      <input id="noteReminder" type="datetime-local">
+    </label>
+
+    <fieldset class="checklist">
+      <legend>✅ To-do checklist</legend>
+      <div id="todoList"></div>
+      <div class="row">
+        <input id="todoInput" type="text" placeholder="Add a to-do item…" aria-label="Add a to-do item">
+        <button id="addTodoBtn" class="btn small" type="button">Add</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="voice">
+      <legend>🎙 Voice note</legend>
+      <p id="voiceSupport" class="hint"></p>
+      <div class="row">
+        <button id="recBtn" class="btn" type="button">● Record</button>
+        <button id="stopRecBtn" class="btn" type="button" disabled>■ Stop</button>
+        <button id="dictateBtn" class="btn" type="button">🎤 Dictate (speech → text)</button>
+      </div>
+      <div id="recordings"></div>
+    </fieldset>
+
+    <div class="modal-actions">
+      <button id="shareBtn" class="btn" type="button">↗ Share</button>
+      <button id="deleteBtn" class="btn danger" type="button">🗑 Delete</button>
+      <button type="submit" class="btn primary">💾 Save / সংরক্ষণ</button>
+      <button id="closeEditorBtn" class="btn" type="button">Close</button>
+    </div>
+  </form>
+</div>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<footer>
+  <p>Smart Notes v1.0 — free &amp; open source by <a href="https://github.com/NayonCodeX">NayonCodeX</a> • Works offline • Your notes stay on your device.</p>
+  <p>স্মার্ট নোটস — অফলাইনে চলে, আপনার নোট আপনার ডিভাইসেই থাকে।</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
