@@ -1,4 +1,4 @@
-/* Smart Notes — NCX service worker: cache-first for offline use */
+/* Smart Notes service worker: cache-first for offline use */
 var CACHE = 'ncx-smart-notes-v1';
 var FILES = ['index.html', 'styles.css', 'app.js', 'manifest.json', 'icon.svg'];
 

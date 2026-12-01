@@ -1,9 +1,17 @@
-# 📝 Smart Notes — NCX
+# 📝 Smart Notes
 
 **Smart Notes** is a free, offline-first notes app by [Nayon Ahamed — NayonCodeX](https://github.com/NayonCodeX).
 Write notes, make to-do checklists, record voice notes, set reminders — all on your device, no account needed.
 
 > স্মার্ট নোটস — অফলাইনে চলে, আপনার নোট আপনার ডিভাইসেই থাকে। কোনো অ্যাকাউন্ট লাগে না।
+
+## ⬇️ Download
+
+**[⬇️ Download Smart Notes (ZIP)](https://github.com/NayonCodeX/SMART-NOTES/archive/refs/heads/main.zip)** — one click, the whole app downloads as a ZIP file. Unzip it and double-click `index.html`.
+
+Or on GitHub: click the green **Code** button → **Download ZIP**.
+
+**🌐 Use it online (no download needed):** https://nayoncodex.github.io/SMART-NOTES/
 
 ## ✨ Features
 
@@ -31,14 +39,14 @@ Anyone can download and use it — no build step, no install, no server:
 1. **Download:** Click the green **Code** button on GitHub → **Download ZIP**, unzip it.
    Or clone it:
    ```bash
-   git clone https://github.com/NayonCodeX/NCX-SMART-NOTES.git
-   cd NCX-SMART-NOTES
+   git clone https://github.com/NayonCodeX/SMART-NOTES.git
+   cd SMART-NOTES
    ```
 2. **Open:** Double-click `index.html` — the app opens in your browser.
 3. **Install (optional):** In Chrome/Edge on Android or desktop, use the **Install** button in the app (or the browser's "Install app" menu) to add it to your home screen. It then works offline.
 4. **Use:** Tap **＋ New Note**, write, add checklists, record a voice note, set a reminder — everything is saved automatically on your device.
 
-> **GitHub Pages:** you can also enable GitHub Pages (Settings → Pages → Deploy from branch `main`) and the app will be live at `https://nayoncodex.github.io/NCX-SMART-NOTES/` — no Pages setup is included in this repo; enabling it is one click in the repo settings.
+> **Live app:** https://nayoncodex.github.io/SMART-NOTES/ — the app runs directly in your browser via GitHub Pages, no download needed.
 
 ## 🗂 Files
 

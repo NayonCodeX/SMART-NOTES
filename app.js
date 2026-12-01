@@ -1,4 +1,4 @@
-/* Smart Notes — NCX v1.0
+/* Smart Notes v1.0
  * Offline-first notes app. Notes are stored in IndexedDB with a
  * localStorage fallback, so the app works fully offline.
  * Features: notes, pin/favourite/archive, search, categories/tags,
