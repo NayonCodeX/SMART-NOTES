@@ -1,4 +1,4 @@
-/* Smart Notes v1.0
+/* Smart Notes v1.1.0
  * Offline-first notes app. Notes are stored in IndexedDB with a
  * localStorage fallback, so the app works fully offline.
  * Features: notes, pin/favourite/archive, search, categories/tags,
@@ -156,9 +156,31 @@ function filteredNotes() {
   });
 }
 
+function countWords(text) {
+  var t = String(text || '').trim();
+  return t === '' ? 0 : t.split(/\s+/).length;
+}
+
+function updateStats() {
+  var totalWords = 0;
+  notes.forEach(function (n) { totalWords += countWords(n.title) + countWords(n.body); });
+  var shown = filteredNotes().length;
+  var label = notes.length === 1 ? 'note' : 'notes';
+  $('statsLine').textContent = notes.length === 0
+    ? ''
+    : shown + ' of ' + notes.length + ' ' + label + ' • ' + totalWords + ' words';
+}
+
+function updateWordCount() {
+  var body = $('noteBody').value || '';
+  var words = countWords(body);
+  $('wordCount').textContent = words === 0 ? '' : words + (words === 1 ? ' word' : ' words') + ' • ' + body.length + ' characters';
+}
+
 function render() {
   var grid = $('notesGrid');
   var list = filteredNotes();
+  updateStats();
   $('emptyState').classList.toggle('hidden', list.length !== 0);
   grid.innerHTML = '';
   list.forEach(function (n) {
@@ -257,6 +279,7 @@ function openEditor(id) {
   $('deleteBtn').style.display = n ? '' : 'none';
   renderEditorTodos();
   renderRecordings();
+  updateWordCount();
   $('editorModal').classList.remove('hidden');
   $('noteTitle').focus();
 }
@@ -547,6 +570,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   $('shareBtn').addEventListener('click', shareCurrentNote);
   $('searchInput').addEventListener('input', render);
+  $('noteBody').addEventListener('input', updateWordCount);
   $('categoryFilter').addEventListener('change', render);
   $('viewFilter').addEventListener('change', render);
   $('exportBtn').addEventListener('click', exportNotes);

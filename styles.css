@@ -97,6 +97,7 @@ main { max-width: 960px; margin: 0 auto; padding: 16px; }
   outline: none; border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
+.stats { font-size: 13px; color: var(--muted); margin: -6px 2px 14px; }
 input, select, textarea {
   font: inherit; color: var(--text);
   background: var(--surface);

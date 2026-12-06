@@ -75,6 +75,7 @@
 
 <main>
   <input id="searchInput" class="search" type="search" placeholder="🔍 Search notes… / নোট খুঁজুন…" aria-label="Search notes">
+  <p id="statsLine" class="stats" role="status"></p>
   <p id="emptyState" class="empty hidden">No notes yet — tap ＋ to start. / এখনো কোনো নোট নেই — নতুন নোট লিখুন।</p>
   <section id="notesGrid" class="grid" aria-live="polite"></section>
 </main>
@@ -89,6 +90,7 @@
     </label>
     <label>Note / নোট
       <textarea id="noteBody" rows="6" placeholder="Write your note here… / এখানে লিখুন…"></textarea>
+      <span id="wordCount" class="hint"></span>
     </label>
     <div class="row">
       <label>Category / বিভাগ
